@@ -3,11 +3,12 @@
 try{
 (function(){
   var FEEDBACK_IMAGES = [
-    "whatsapp-feedback.jpg",
-    "google-reviews-1.jpg",
-    "google-reviews-2.jpg",
-    "windows-fix.jpg"
+    "whatsapp-feedback",
+    "google-reviews-1",
+    "google-reviews-2",
+    "windows-fix"
   ];
+  var EXTS = [".jpg",".jpeg",".png",".webp",".JPG",".PNG"];
   var FOLDER = "feedback/";
   var block=document.getElementById("proofBlock"),grid=document.getElementById("proofGrid");
   var lb=document.getElementById("lightbox"),lbImg=document.getElementById("lbImg");
@@ -17,7 +18,7 @@ try{
     var b=document.createElement("button");b.type="button";b.className="proof-item";b.hidden=true;b.setAttribute("aria-label","View customer feedback picture");
     var t=document.createElement("img");t.alt="Customer feedback screenshot";t.loading="lazy";
     b.appendChild(t);grid.appendChild(b);
-    return {src:FOLDER+name,btn:b,img:t,ok:false};
+    return {name:name,src:"",btn:b,img:t,ok:false};
   });
   function refresh(){
     shown=[];
@@ -27,9 +28,14 @@ try{
     block.hidden=shown.length===0;
   }
   slots.forEach(function(sl){
-    var im=new Image();
-    im.onload=function(){sl.ok=true;sl.img.src=sl.src;sl.btn.hidden=false;refresh();};
-    im.src=sl.src;
+    var k=0;
+    (function tryNext(){
+      if(k>=EXTS.length)return;
+      var path=FOLDER+sl.name+EXTS[k++],im=new Image();
+      im.onload=function(){sl.ok=true;sl.src=path;sl.img.src=path;sl.btn.hidden=false;refresh();};
+      im.onerror=tryNext;
+      im.src=path;
+    })();
   });
   function openLb(i){idx=i;lbImg.src=shown[idx];lb.classList.add("open");document.body.style.overflow="hidden";}
   function closeLb(){lb.classList.remove("open");document.body.style.overflow="";}
